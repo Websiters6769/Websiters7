@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BAWAH TANAH — Malaysian Underground Fashion Directory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Permanent+Marker&family=Space+Mono:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#121110;
+    --ink2:#1b1917;
+    --paper:#e8e2cf;
+    --paper-dim:#c9c2ab;
+    --rust:#b8391f;
+    --rust-dark:#8a2a16;
+    --toxic:#cdbe2e;
+    --concrete:#3d3b34;
+    --smoke:#948f7f;
+    --line: rgba(232,226,207,0.14);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'Space Mono', monospace;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Anton', sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    line-height:0.92;
+    margin:0;
+  }
+  .type{ font-family:'Special Elite', monospace; }
+  .marker{ font-family:'Permanent Marker', cursive; }
+  a{ color:inherit; }
+  img{max-width:100%; display:block;}
+  button{ font-family:inherit; cursor:pointer; }
+
+  /* ---------- grain overlay ---------- */
+  .grain{
+    position:fixed; inset:0; z-index:999; pointer-events:none;
+    filter:url(#grainFilter);
+    opacity:0.4;
+    mix-blend-mode:overlay;
+  }
+  .scratches{
+    position:fixed; inset:0; z-index:998; pointer-events:none;
+    opacity:0.05;
+    background-image:
+      repeating-linear-gradient(88deg, transparent 0 40px, rgba(232,226,207,0.6) 40px 41px, transparent 41px 140px),
+      repeating-linear-gradient(-77deg, transparent 0 90px, rgba(232,226,207,0.4) 90px 91px, transparent 91px 220px);
+  }
+
+  /* ---------- header ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:500;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 24px;
+    background:rgba(18,17,16,0.88);
+    backdrop-filter:blur(4px);
+    border-bottom:1px solid var(--line);
+  }
+  .logo{
+    font-size:22px;
+    letter-spacing:1px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .logo .dot{ color:var(--rust); }
+  nav.desktop-nav{ display:flex; gap:28px; font-size:13px; letter-spacing:1px;}
+  nav.desktop-nav a{
+    text-decoration:none; color:var(--smoke); position:relative; padding-bottom:2px;
+    transition:color .2s;
+  }
+  nav.desktop-nav a:hover{ color:var(--toxic); }
+  .burger{ display:none; background:none; border:1px solid var(--line); color:var(--paper); padding:8px 10px; font-size:14px; }
+
+  /* ---------- hero ---------- */
+  .hero{
+    min-height:100svh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+    padding:120px 20px 60px;
+    position:relative;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(184,57,31,0.18), transparent 55%),
+      radial-gradient(ellipse at 75% 80%, rgba(205,190,46,0.10), transparent 50%),
+      var(--ink);
+  }
+  .hero .eyebrow{
+    font-family:'Special Elite', monospace;
+    font-size:12px; letter-spacing:3px; color:var(--toxic);
+    margin-bottom:18px;
+  }
+  .hero h1{
+    font-size:clamp(58px, 14vw, 160px);
+    color:var(--paper);
+    position:relative;
+    display:inline-block;
+    transform:skewX(-3deg);
+  }
+  .hero h1 span{ display:block; }
+  .hero h1 .stamp{
+    color:var(--rust);
+    -webkit-text-stroke:2px var(--paper);
+    text-shadow: 3px 3px 0 var(--ink), -1px -1px 0 rgba(232,226,207,0.3);
+  }
+  .hero .sub{
+    max-width:560px;
+    font-size:15px;
+    line-height:1.7;
+    color:var(--smoke);
+    margin-top:24px;
+  }
+  .hero .tagline{
+    margin-top:14px;
+    font-size:20px;
+    color:var(--toxic);
+    transform:rotate(-2deg);
+  }
+  .hero .scroll-cue{
+    margin-top:56px;
+    font-size:11px; letter-spacing:3px; color:var(--smoke);
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+  }
+  .scroll-cue .arrow{
+    width:1px; height:38px; background:var(--smoke);
+    position:relative; overflow:hidden;
+  }
+  .scroll-cue .arrow::after{
+    content:''; position:absolute; top:-100%; left:0; width:100%; height:100%;
+    background:var(--rust);
+    animation: drip 1.8s ease-in-out infinite;
+  }
+  @keyframes drip{ 0%{top:-100%;} 60%{top:100%;} 100%{top:100%;} }
+
+  .splat{ position:absolute; opacity:0.5; pointer-events:none; }
+  .splat.s1{ top:18%; left:8%; width:120px; }
+  .splat.s2{ bottom:10%; right:6%; width:150px; transform:rotate(35deg); }
+
+  /* ---------- stat strip ---------- */
+  .stat-strip{
+    display:flex; flex-wrap:wrap; justify-content:center; gap:0;
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    background:var(--ink2);
+  }
+  .stat-strip .stat{
+    flex:1 1 180px;
+    padding:22px 16px;
+    text-align:center;
+    border-right:1px solid var(--line);
+  }
+  .stat-strip .stat:last-child{ border-right:none; }
+  .stat .num{ font-family:'Anton'; font-size:30px; color:var(--rust); }
+  .stat .label{ font-size:10px; letter-spacing:2px; color:var(--smoke); margin-top:4px; }
+
+  /* ---------- section heading ---------- */
+  .section-head{
+    max-width:1200px; margin:0 auto; padding:90px 24px 20px;
+  }
+  .section-head .kicker{
+    font-size:12px; letter-spacing:3px; color:var(--rust); margin-bottom:10px; display:block;
+  }
+  .section-head h2{ font-size:clamp(34px,6vw,64px); }
+  .section-head p{ color:var(--smoke); max-width:520px; margin-top:14px; font-size:14px; line-height:1.7;}
+
+  /* ---------- controls ---------- */
+  .controls{
+    max-width:1200px; margin:0 auto; padding:24px 24px 10px;
+    display:flex; flex-wrap:wrap; gap:14px; align-items:center;
+    position:sticky; top:64px; z-index:100;
+    background:rgba(18,17,16,0.92);
+    backdrop-filter:blur(6px);
+  }
+  .search-wrap{
+    position:relative; flex:1 1 260px;
+  }
+  .search-wrap input{
+    width:100%; background:var(--ink2); border:1px solid var(--line);
+    color:var(--paper); padding:13px 16px 13px 38px;
+    font-family:'Space Mono'; font-size:13px; letter-spacing:0.5px;
+    outline:none;
+  }
+  .search-wrap input:focus{ border-color:var(--rust); }
+  .search-wrap::before{
+    content:'⌕'; position:absolute; left:14px; top:50%; transform:translateY(-50%);
+    color:var(--smoke); font-size:16px;
+  }
+  .pills{ display:flex; flex-wrap:wrap; gap:8px; }
+  .pill{
+    background:transparent; border:1px solid var(--line); color:var(--smoke);
+    padding:10px 16px; font-size:11px; letter-spacing:1.5px; text-transform:uppercase;
+    transition:all .15s;
+  }
+  .pill:hover{ border-color:var(--toxic); color:var(--toxic); }
+  .pill.active{ background:var(--rust); border-color:var(--rust); color:var(--paper); }
+  .shuffle-btn{
+    background:var(--toxic); color:var(--ink); border:none; font-weight:700;
+    padding:11px 18px; font-size:11px; letter-spacing:1.5px; text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .shuffle-btn:hover{ background:var(--paper); }
+  .result-count{
+    max-width:1200px; margin:0 auto; padding:16px 24px 0; font-size:11px; letter-spacing:1.5px; color:var(--smoke);
+  }
+
+  /* ---------- grid ---------- */
+  .grid{
+    max-width:1200px; margin:0 auto; padding:24px 24px 60px;
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:34px;
+  }
+  .empty-state{
+    text-align:center; padding:60px 20px; color:var(--smoke); display:none;
+  }
+  .empty-state.show{ display:block; }
+
+  .card{
+    background:var(--paper);
+    color:var(--ink);
+    position:relative;
+    padding:0 0 20px;
+    clip-path: polygon(0% 1%, 3% 0%, 97% 0%, 100% 2%, 100% 98%, 96% 100%, 4% 100%, 0% 97%);
+    transition:transform .25s ease, filter .25s ease;
+    cursor:pointer;
+  }
+  .card:hover{ transform:translateY(-6px) rotate(0deg) !important; filter:brightness(1.03); }
+  .card:nth-child(3n+1){ transform:rotate(-1.1deg); }
+  .card:nth-child(3n+2){ transform:rotate(0.8deg); }
+  .card:nth-child(3n+3){ transform:rotate(-0.4deg); }
+
+  .tape{
+    position:absolute; width:70px; height:22px;
+    background:rgba(205,190,46,0.55);
+    box-shadow:0 2px 4px rgba(0,0,0,0.35);
+    top:-10px; left:50%; transform:translateX(-50%) rotate(-3deg);
+    z-index:3;
+  }
+
+  .card-visual{
+    position:relative;
+    height:190px;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+    border-bottom:3px solid var(--ink);
+  }
+  .card-visual .init{
+    font-family:'Anton'; font-size:88px; letter-spacing:2px;
+    color:rgba(18,17,16,0.9);
+    mix-blend-mode:multiply;
+    transform:rotate(-6deg);
+  }
+  .card-visual .halftone{
+    position:absolute; inset:0;
+    background-image:radial-gradient(circle, rgba(18,17,16,0.35) 1.3px, transparent 1.3px);
+    background-size:8px 8px;
+    opacity:0.5;
+  }
+  .card-visual .ph-badge{
+    position:absolute; bottom:8px; right:8px;
+    font-size:8px; letter-spacing:1px; text-transform:uppercase;
+    background:var(--ink); color:var(--paper); padding:3px 6px;
+    opacity:0.75;
+  }
+
+  .card-body{ padding:18px 20px 0; }
+  .card-body .est{
+    font-family:'Special Elite'; font-size:10px; letter-spacing:1.5px;
+    color:var(--rust-dark); text-transform:uppercase;
+  }
+  .card-body h3{ font-size:30px; margin-top:6px; }
+  .card-body .place{ font-size:11px; color:var(--concrete); margin-top:4px; letter-spacing:0.5px;}
+  .card-body .tags{ display:flex; gap:6px; flex-wrap:wrap; margin-top:12px;}
+  .card-body .tag{
+    font-size:9px; letter-spacing:1px; text-transform:uppercase;
+    border:1px solid var(--ink); padding:4px 8px;
+  }
+  .card-body .blurb{ font-size:12px; line-height:1.6; margin-top:14px; color:#2a2822; }
+  .card-actions{
+    display:flex; gap:10px; padding:18px 20px 0; margin-top:8px;
+  }
+  .btn-shop, .btn-info{
+    flex:1; text-align:center; padding:11px 10px; font-size:11px; letter-spacing:1px;
+    text-transform:uppercase; text-decoration:none; border:2px solid var(--ink);
+  }
+  .btn-shop{ background:var(--ink); color:var(--paper); font-weight:700;}
+  .btn-shop:hover{ background:var(--rust); border-color:var(--rust); }
+  .btn-info{ background:transparent; color:var(--ink); }
+  .btn-info:hover{ background:var(--ink); color:var(--paper); }
+
+  /* ---------- about / manifesto ---------- */
+  .manifesto{
+    max-width:900px; margin:0 auto; padding:100px 24px;
+    border-top:1px solid var(--line);
+  }
+  .manifesto p{ font-size:16px; line-height:1.9; color:var(--paper-dim); margin-bottom:18px;}
+  .manifesto strong{ color:var(--toxic); }
+
+  /* ---------- footer ---------- */
+  footer{
+    border-top:1px solid var(--line);
+    padding:50px 24px 30px;
+    text-align:center;
+  }
+  footer .fmark{ font-size:26px; margin-bottom:10px;}
+  footer p{ font-size:11px; color:var(--smoke); line-height:1.8; max-width:520px; margin:0 auto;}
+  footer .disclaimer{ margin-top:16px; opacity:0.7; }
+
+  /* ---------- modal ---------- */
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:1000;
+    display:none; align-items:center; justify-content:center; padding:20px;
+  }
+  .modal-backdrop.open{ display:flex; }
+  .modal{
+    background:var(--paper); color:var(--ink); max-width:480px; width:100%;
+    padding:34px 30px; position:relative;
+    clip-path: polygon(0% 1%, 3% 0%, 97% 0%, 100% 2%, 100% 98%, 96% 100%, 4% 100%, 0% 97%);
+  }
+  .modal .close-btn{
+    position:absolute; top:14px; right:16px; background:none; border:none;
+    font-size:22px; color:var(--ink);
+  }
+  .modal .est{ font-family:'Special Elite'; font-size:11px; color:var(--rust-dark); letter-spacing:1.5px;}
+  .modal h3{ font-size:38px; margin-top:8px;}
+  .modal .place{ font-size:12px; color:var(--concrete); margin-top:4px;}
+  .modal .motto{ font-family:'Permanent Marker'; font-size:18px; color:var(--rust); margin-top:16px; transform:rotate(-1deg);}
+  .modal .blurb{ font-size:13px; line-height:1.75; margin-top:16px; color:#2a2822;}
+  .modal .tags{ display:flex; gap:6px; flex-wrap:wrap; margin-top:16px;}
+  .modal .tag{ font-size:9px; letter-spacing:1px; text-transform:uppercase; border:1px solid var(--ink); padding:4px 8px;}
+  .modal .btn-shop{ display:block; margin-top:22px; }
+
+  /* ---------- back to top ---------- */
+  .top-btn{
+    position:fixed; bottom:24px; right:24px; z-index:400;
+    width:46px; height:46px; border-radius:50%;
+    background:var(--rust); color:var(--paper); border:none; font-size:18px;
+    opacity:0; pointer-events:none; transition:opacity .3s;
+  }
+  .top-btn.show{ opacity:1; pointer-events:auto; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:760px){
+    nav.desktop-nav{ display:none; }
+    .burger{ display:block; }
+    .controls{ top:58px; }
+  }
+  .mobile-nav{
+    position:fixed; top:0; right:0; height:100svh; width:min(260px,80vw);
+    background:var(--ink2); border-left:1px solid var(--line);
+    z-index:600; transform:translateX(100%); transition:transform .3s ease;
+    padding:80px 24px 24px; display:flex; flex-direction:column; gap:22px;
+  }
+  .mobile-nav.open{ transform:translateX(0); }
+  .mobile-nav a{ text-decoration:none; color:var(--paper); font-size:16px; letter-spacing:1px;}
+  .mobile-nav .close-btn{ position:absolute; top:20px; right:20px; background:none; border:none; color:var(--paper); font-size:22px;}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <filter id="grainFilter">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.06 0"/>
+  </filter>
+</svg>
+<div class="grain"></div>
+<div class="scratches"></div>
+
+<header>
+  <div class="logo">BAWAH<span class="dot">.</span>TANAH</div>
+  <nav class="desktop-nav">
+    <a href="#directory">Directory</a>
+    <a href="#about">About</a>
+    <a href="#footer">Contact</a>
+  </nav>
+  <button class="burger" id="burgerBtn">MENU</button>
+</header>
+
+<div class="mobile-nav" id="mobileNav">
+  <button class="close-btn" id="closeNav">×</button>
+  <a href="#directory">Directory</a>
+  <a href="#about">About</a>
+  <a href="#footer">Contact</a>
+</div>
+
+<section class="hero">
+  <span class="eyebrow type">— NO MALL BRANDS. NO ALGORITHM. —</span>
+  <h1><span>BAWAH</span><span class="stamp">TANAH</span></h1>
+  <p class="sub">A working directory of Malaysia's independent streetwear labels — the ones built in shoplots, WhatsApp groups and family sewing rooms, not boardrooms. Search it, filter it, then go buy direct from the people who made it.</p>
+  <p class="tagline marker">"underground" — bawah tanah</p>
+  <div class="scroll-cue">
+    <span>SCROLL</span>
+    <div class="arrow"></div>
+  </div>
+  <svg class="splat s1" viewBox="0 0 200 200"><path fill="#b8391f" d="M40 20c20-15 55-10 60 10 5 18-15 20-10 38 5 17 30 20 22 40-9 22-45 25-65 10-22-16-30-45-22-65 4-11 5-24 15-33z"/></svg>
+  <svg class="splat s2" viewBox="0 0 200 200"><path fill="#cdbe2e" d="M60 10c25 0 45 20 50 45 4 20-10 30-5 48 4 16 25 22 15 40-13 24-55 22-72-2-15-21-14-50-3-70 6-11 3-30 15-61z"/></svg>
+</section>
+
+<div class="stat-strip">
+  <div class="stat"><div class="num" id="statCount">6</div><div class="label">LABELS TRACKED</div></div>
+  <div class="stat"><div class="num">2010</div><div class="label">OLDEST, PESTLE &amp; MORTAR</div></div>
+  <div class="stat"><div class="num">3</div><div class="label">CITIES — KL · PENANG · SUBANG</div></div>
+</div>
+
+<div id="directory"></div>
+<div class="section-head">
+  <span class="kicker type">THE DIRECTORY</span>
+  <h2>PICK A LANE.</h2>
+  <p>Every card here links straight to the brand's own shopfront — nothing sold on this page, nothing taken from anyone's pocket. Search by name or filter by what they actually make.</p>
+</div>
+
+<div class="controls">
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="search a brand, a place, a word...">
+  </div>
+  <div class="pills" id="pillGroup"></div>
+  <button class="shuffle-btn" id="shuffleBtn">🎲 RANDOM DROP</button>
+</div>
+<div class="result-count" id="resultCount"></div>
+
+<div class="grid" id="grid"></div>
+<div class="empty-state" id="emptyState">
+  <p class="marker" style="font-size:22px;color:var(--toxic)">nothing here, cari.</p>
+  <p style="font-size:12px;color:var(--smoke)">Try a different word or hit "All" to reset the filter.</p>
+</div>
+
+<section class="manifesto" id="about">
+  <span class="kicker type" style="color:var(--rust)">ABOUT THIS PAGE</span>
+  <h2 style="font-size:clamp(28px,5vw,44px); margin:14px 0 24px;">WHY THIS EXISTS</h2>
+  <p>Malaysia's streetwear scene didn't grow out of a mall directory — it grew out of Jalan Pudu shoplots, Subang skate spots, and family garment businesses turning deadstock fabric into something new. <strong>Bawah Tanah</strong> is a fan-made, unofficial directory built to point people toward those labels directly, instead of through resellers.</p>
+  <p>Every brand listed here is independently owned and Malaysian-founded. Descriptions are written from public reporting on each label; product visuals are stylised placeholders, not the brands' own photography — click through to each shop to see the real thing.</p>
+</section>
+
+<footer id="footer">
+  <div class="fmark marker" style="color:var(--rust)">bawah tanah.</div>
+  <p>Support your local labels. Buy direct where you can, thrift where you can't, and credit the people who made what you're wearing.</p>
+  <p class="disclaimer">This is an independent, unofficial fan directory — not affiliated with, endorsed by, or operated on behalf of any brand listed above. All trademarks belong to their respective owners.</p>
+</footer>
+
+<button class="top-btn" id="topBtn">↑</button>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+  const brands = [
+    {
+      name: "AGAINST LAB",
+      init: "AL",
+      place: "Pudu, Kuala Lumpur",
+      est: "EST. 2015",
+      motto: "All Endeavour, No Surrender",
+      tags: ["Streetwear","Graphic"],
+      blurb: "Started by three friends from retail, graffiti and marketing backgrounds. Built its name on bold jerseys, oversized cargos and boxy tees, anchored by a flagship shop in Pudu that sits in the middle of KL's thrift-and-cafe strip.",
+      url: "https://againstlab.com"
+    },
+    {
+      name: "PESTLE & MORTAR",
+      init: "PM",
+      place: "Penang",
+      est: "EST. 2010",
+      motto: "The pioneer label",
+      tags: ["Heritage","Streetwear"],
+      blurb: "Widely credited as the label that kickstarted Malaysia's independent streetwear scene. Built around Southeast Asian nostalgia and everyday culture, it now ships worldwide from its Penang base after over a decade in the game.",
+      url: "https://pestlemortarclothing.com"
+    },
+    {
+      name: "TNTCO",
+      init: "TC",
+      place: "Pandan Indah, Kuala Lumpur",
+      est: "EST. 2013",
+      motto: "No House Rules",
+      tags: ["Upcycled","Graphic"],
+      blurb: "Rooted in a family's apparel-manufacturing background, TNTCO turns leftover deadstock fabric into limited pieces through its Upcycle Project, while its main line uses bold graphics to comment on everyday society.",
+      url: "https://tntco.co"
+    },
+    {
+      name: "STONED & CO",
+      init: "SC",
+      place: "Subang Jaya / Kuala Lumpur",
+      est: "EST. 2014",
+      motto: "Unity, Equity, Peace",
+      tags: ["Minimalist","Streetwear"],
+      blurb: "A Malaysian-made label started by three graphic designers around bold typographic statements and pared-back silhouettes. Now runs flagship stores across Lot 10, Mid Valley and SS15 Subang, with stockists beyond Malaysia.",
+      url: "https://stonedandco.com"
+    },
+    {
+      name: "NERDUNIT",
+      init: "NU",
+      place: "Mid Valley, Kuala Lumpur",
+      est: "EST. 2013",
+      motto: "No One Ever Really Dies",
+      tags: ["Graphic","Streetwear"],
+      blurb: "Known for bold, story-driven graphics and an emblem logo that travelled far enough to earn a permanent Harajuku store. Has collaborated with names like Staple Pigeon, Be@rbrick and New Era.",
+      url: "https://nerdunit.my"
+    },
+    {
+      name: "PEAK.KL",
+      init: "PK",
+      place: "SS15, Subang Jaya",
+      est: "SKATE ROOTS",
+      motto: "Built like a structure",
+      tags: ["Skate","Minimalist"],
+      blurb: "Founded by two designers with architectural backgrounds who treat every garment like a build — boxy silhouettes, geometric panel stitching, limited runs. Grew out of KL's skate scene into a full creative hub.",
+      url: "https://peakkl.com"
+    }
+  ];
+
+  const grid = document.getElementById('grid');
+  const emptyState = document.getElementById('emptyState');
+  const resultCount = document.getElementById('resultCount');
+  const pillGroup = document.getElementById('pillGroup');
+  const searchInput = document.getElementById('searchInput');
+  document.getElementById('statCount').textContent = brands.length;
+
+  const allTags = ['All', ...new Set(brands.flatMap(b => b.tags))];
+  let activeTag = 'All';
+
+  allTags.forEach(tag => {
+    const btn = document.createElement('button');
+    btn.className = 'pill' + (tag === 'All' ? ' active' : '');
+    btn.textContent = tag;
+    btn.dataset.tag = tag;
+    btn.addEventListener('click', () => {
+      activeTag = tag;
+      document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    });
+    pillGroup.appendChild(btn);
+  });
+
+  function cardHTML(b, i){
+    return `
+      <article class="card" data-index="${i}" tabindex="0">
+        <div class="tape"></div>
+        <div class="card-visual" style="background:${swatch(i)}">
+          <div class="halftone"></div>
+          <div class="init">${b.init}</div>
+          <div class="ph-badge">placeholder art</div>
+        </div>
+        <div class="card-body">
+          <span class="est type">${b.est}</span>
+          <h3>${b.name}</h3>
+          <div class="place">${b.place}</div>
+          <div class="tags">${b.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+          <p class="blurb">${b.blurb}</p>
+        </div>
+        <div class="card-actions">
+          <a class="btn-info" data-open="${i}">Details</a>
+          <a class="btn-shop" href="${b.url}" target="_blank" rel="noopener">Shop →</a>
+        </div>
+      </article>
+    `;
+  }
+
+  function swatch(i){
+    const palette = ['#e8e2cf','#e3d9bd','#e6ddc6','#ded4b6','#e9e3d2','#dfd6ba'];
+    return palette[i % palette.length];
+  }
+
+  function render(){
+    const q = searchInput.value.trim().toLowerCase();
+    const filtered = brands
+      .map((b, i) => ({...b, _i: i}))
+      .filter(b => activeTag === 'All' || b.tags.includes(activeTag))
+      .filter(b => !q || (b.name + b.place + b.blurb + b.tags.join(' ')).toLowerCase().includes(q));
+
+    grid.innerHTML = filtered.map(b => cardHTML(b, b._i)).join('');
+    emptyState.classList.toggle('show', filtered.length === 0);
+    resultCount.textContent = `SHOWING ${filtered.length} OF ${brands.length} LABELS`;
+
+    grid.querySelectorAll('[data-open]').forEach(el => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        openModal(brands[parseInt(el.dataset.open)]);
+      });
+    });
+    grid.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
+        openModal(brands[parseInt(card.dataset.index)]);
+      });
+    });
+  }
+
+  searchInput.addEventListener('input', render);
+
+  document.getElementById('shuffleBtn').addEventListener('click', () => {
+    const pick = brands[Math.floor(Math.random() * brands.length)];
+    activeTag = 'All';
+    document.querySelectorAll('.pill').forEach(p => p.classList.toggle('active', p.dataset.tag === 'All'));
+    searchInput.value = '';
+    render();
+    setTimeout(() => {
+      const card = grid.querySelector(`[data-index="${brands.indexOf(pick)}"]`);
+      if (card){
+        card.scrollIntoView({behavior:'smooth', block:'center'});
+        card.style.outline = '3px solid var(--toxic)';
+        setTimeout(() => card.style.outline = 'none', 1400);
+      }
+    }, 60);
+  });
+
+  // modal
+  const backdrop = document.getElementById('modalBackdrop');
+  const modalContent = document.getElementById('modalContent');
+
+  function openModal(b){
+    modalContent.innerHTML = `
+      <button class="close-btn" id="modalClose">×</button>
+      <span class="est type">${b.est}</span>
+      <h3>${b.name}</h3>
+      <div class="place">${b.place}</div>
+      <div class="motto marker">"${b.motto}"</div>
+      <p class="blurb">${b.blurb}</p>
+      <div class="tags">${b.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      <a class="btn-shop" href="${b.url}" target="_blank" rel="noopener" style="display:block;text-align:center;">Visit official shop →</a>
+    `;
+    backdrop.classList.add('open');
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+  }
+  function closeModal(){ backdrop.classList.remove('open'); }
+  backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+  // mobile nav
+  const mobileNav = document.getElementById('mobileNav');
+  document.getElementById('burgerBtn').addEventListener('click', () => mobileNav.classList.add('open'));
+  document.getElementById('closeNav').addEventListener('click', () => mobileNav.classList.remove('open'));
+  mobileNav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileNav.classList.remove('open')));
+
+  // back to top
+  const topBtn = document.getElementById('topBtn');
+  window.addEventListener('scroll', () => {
+    topBtn.classList.toggle('show', window.scrollY > 600);
+  });
+  topBtn.addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
+
+  render();
+</script>
+</body>
+</html>
